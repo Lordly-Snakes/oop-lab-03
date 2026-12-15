@@ -11,7 +11,8 @@ class Program{
             list = ReaderHelper.readFile("dict.txt");
             js = ReaderHelper.getDict(list);
         }
-        catch (IOException e) {
+        catch (Exception e) {
+            System.out.println(e.getMessage());
             return;
         }
         String lineUser = "proverka test proverka incover test run";
@@ -19,12 +20,13 @@ class Program{
 
         Dict d = new Dict(js);
 
-        System.out.println( d.translateAll(lineUser));
 
-//        do{
-//            Scanner scanner = new Scanner(System.in);
-//            lineUser = scanner.nextLine().toLowerCase();
-//        }while (!Objects.equals(lineUser, ""));
+
+        do{
+            Scanner scanner = new Scanner(System.in);
+            lineUser = scanner.nextLine().toLowerCase();
+            System.out.println( d.translateAll(lineUser));
+        }while (!Objects.equals(lineUser, ""));
 
     }
 }
