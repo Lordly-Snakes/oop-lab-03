@@ -1,51 +1,27 @@
 import java.util.*;
 
 public class Dict {
-    private final HashMap<String,String> dictonary;
+    private final HashMap<String, String> dictonary;
 
-    public Dict(HashMap<String,String> map){
+    public Dict(HashMap<String, String> map) {
         dictonary = map;
-        maxCountWord = 0;
-        for(var keys : dictonary.keySet()){
-            int countWord = keys.split(" ").length;
-
-            if(countWord > maxCountWord){
-                maxCountWord = countWord;
-            }
-        }
     }
 
-    private int maxCountWord;
 
-    private String getTranslate(String src){
 
-        src = dictonary.getOrDefault(src.toLowerCase().trim(),src);
-        return src;
-    }
 
-    private ArrayList<Map.Entry<String,String>> translateText(String text) {
-        return translateText(text, false);
-    }
 
-    private ArrayList<Map.Entry<String,String>> translateText(String text, boolean isSingle){
+    private HashMap<String, String> translateText(String text, boolean isSingle) {
         // "test incover proverka";
         // test incover | proverka
         // proverka
-        ArrayList<Map.Entry<String,String>> complitedWords = new ArrayList<>();
-        String prepareText =text.replaceAll("(,|\\.|:|;|\\?)"," ").trim();
-        if(isSingle){
-            if(dictonary.keySet().contains(prepareText)){
-                complitedWords.add(Map.entry(prepareText,dictonary.get(prepareText)));
-            }
-
-            return complitedWords;
-        }
+        HashMap<String, String> complitedWords = new HashMap<String, String>();
+        String prepareText = text.replaceAll("(,|\\.|:|;|\\?)", " ").trim();
 
 
-
-        for(var keys : dictonary.entrySet()){
-            if(keys.getKey().contains(prepareText)){
-                complitedWords.add(keys);
+        for (var keys : dictonary.entrySet()) {
+            if (keys.getKey().contains(prepareText)) {
+                complitedWords.put(keys.getKey(), keys.getValue());
             }
         }
         return complitedWords;
@@ -53,111 +29,52 @@ public class Dict {
 
     }
 
-//    private String createExpression(String[] words, int iEnd){
-//
-//        for(int j =0; j < words.length; j++){
-//            test += words[j];
-//            if(".,?()!".contains(words[j])){
-//                iplus = j+1;
-//                break;
-//            }
-//
-//        }
-//        return test;
-//
-//    }
-
-    private int trn(String text,String[] words,List<String> resList){
-       return trn(text,words, resList,false,0);
+    private Queue<String> createQueue(String[] arr) {
+        ArrayDeque<String> queue = new ArrayDeque<>();
+        queue.addAll(Arrays.asList(arr));
+        return queue;
     }
 
-    private int trn(String text,String[] words,List<String> resList,boolean isSingle,int count){
-        System.out.println(count);
-        var ws = translateText(text,isSingle);
-        // test | тест ; test proverka | тест пройден
-        if(ws.isEmpty()){
-            resList.add(text);
+    public String translateAll(String text) {
+        String[] words = text.split(" ");
+        Queue<String> queue = createQueue(words);
+        StringBuilder src = new StringBuilder();
+        HashMap<String, String> resws;
+        StringBuilder translateWords = new StringBuilder();
+        while (!queue.isEmpty()) {
+            String str = String.join(" ",queue);
+            String fExpression = queue.poll();
+            src.append(fExpression + " ");
+            resws = translateText(src.toString(), false);
+            if (resws.isEmpty()) {
+                translateWords.append(fExpression + " ");
+            }else{
+                int max = 0;
+                int countdelete = 0;
+                for(var el : resws.entrySet()){
+                    if(el.getKey().split(" ").length > max){
+                        if(str.toString().replaceAll("(,|\\.|:|;|\\?)", " ").trim().indexOf(el.getKey())==0){
+                            translateWords.append(el.getValue() + " ");
+                            countdelete = el.getKey().split(" ").length;
 
-        }else if(ws.size() == 1){
-            resList.add( ws.getFirst().getValue());
-        }else{
-            String res = "";
-            StringBuilder test = new StringBuilder();
-            for (String word : words) {
-                test.append(word + " ");
-                if (".,?()!".contains(word)) {
-                    break;
+                            str = String.join(" ",queue);
+                            max = el.getKey().split(" ").length;
+                        }
+                    }
+                }
+                src.setLength(0);
+                for (int i = 1; i < countdelete;i++){
+
+                    queue.poll();
                 }
             }
 
-            trn(test.toString(),words,resList,true,count+1);
 
-        }
-        return count;
-    }
 
-    public String translateAll(String text){
-        StringBuilder out = new StringBuilder();
-        String src = text;
-
-        String[] words =  text.split(" ");
-        List<String> translateWords = new ArrayList<>();
-        for(int i =0; i < words.length; i++){
-            int icount = trn(words[i],words,translateWords);
-            if(i < icount)
-                i = i + icount + 1;
-
-//            var ws = translateText(words[i]);
-//            if(ws.isEmpty()){
-//                translateWords[i] = words[i];
-//            }else if(ws.size() == 1){
-//                translateWords[i] = ws.getFirst().getValue();
-//            }else{
-//                int c = ws.size();
-//                int iplus = words.length;
-//                while(iplus > 1){
-//                    String test = "";
-//                    for(int j =0; j < words.length; j++){
-//                        iplus = j+1;
-//                        test += words[j];
-//                        if(".,?()!".contains(words[j])){
-//                            break;
-//                        }
-//                    }
-//
-////                    translateWords[i] = translateAll(test);
-//                    iplus--;
-//                    c =- 1;
-//                }
-//            }
 
         }
 
+        return translateWords.toString();
 
-
-//        do {
-//            String res = translateText(src);
-//            int space = text.indexOf(src) + src.length();
-//
-//
-//            if(res != null){
-//                out.append(res);
-//                out.append(" ");
-//                int t = text.lastIndexOf(src);
-//                src = text.substring(t + src.length()).trim();
-//            }else{
-//                int lastSpace = src.lastIndexOf(" ");
-//                if(lastSpace > 0) {
-//                    src = src.substring(0, lastSpace);
-//                }
-//                else{
-//                    out.append(src);
-//                    out.append(" ");
-//                    src = text.substring(space).trim();
-//                }
-//            }
-//            System.out.println(res);
-//        }while (!src.isEmpty());
-        return String.join(" ",translateWords);
     }
 }
