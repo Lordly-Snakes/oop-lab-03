@@ -44,36 +44,43 @@ public class Dict {
         while (!queue.isEmpty()) {
             String str = String.join(" ",queue);
             String fExpression = queue.poll();
-            src.append(fExpression + " ");
+            src.append(fExpression.concat(" "));
             resws = translateText(src.toString(), false);
             if (resws.isEmpty()) {
                 translateWords.append(fExpression + " ");
             }else{
                 int max = 0;
                 int countdelete = 0;
+                Map.Entry<String,String> element = null;
                 for(var el : resws.entrySet()){
-                    if(el.getKey().split(" ").length > max){
-                        if(str.toString().replaceAll("(,|\\.|:|;|\\?)", " ").trim().indexOf(el.getKey())==0){
-                            translateWords.append(el.getValue() + " ");
-                            countdelete = el.getKey().split(" ").length;
-
-                            str = String.join(" ",queue);
-                            max = el.getKey().split(" ").length;
+                    countdelete = el.getKey().split(" ").length;
+                    if(countdelete > max){
+                        if(str.toString().indexOf(el.getKey())==0){
+                            max = countdelete;
+                            element = el;
                         }
                     }
                 }
-                src.setLength(0);
-                for (int i = 1; i < countdelete;i++){
+                if(max == 0){
+                    translateWords.append(src);
+                }else{
 
-                    queue.poll();
+                    translateWords.append(element.getValue());
+
+                    if(str.length() > element.getKey().length()){
+                        char chr = str.charAt(element.getKey().length());
+                        if (!Character.isLetter(chr)) {
+                            translateWords.append(chr);
+                        }
+                        translateWords.append(" ");
+                    }
+                    for (int i = 1; i < max;i++){
+                        queue.poll();
+                    }
                 }
             }
-
-
-
-
+            src.setLength(0);
         }
-
         return translateWords.toString();
 
     }
