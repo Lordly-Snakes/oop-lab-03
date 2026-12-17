@@ -11,7 +11,7 @@ public class Dict {
 
 
 
-    private HashMap<String, String> translateText(String text, boolean isSingle) {
+    private HashMap<String, String> translateText(String text) {
         // "test incover proverka";
         // test incover | proverka
         // proverka
@@ -45,17 +45,18 @@ public class Dict {
             String str = String.join(" ",queue);
             String fExpression = queue.poll();
             src.append(fExpression.concat(" "));
-            resws = translateText(src.toString(), false);
+            resws = translateText(src.toString());
             if (resws.isEmpty()) {
-                translateWords.append(fExpression + " ");
+                translateWords.append(fExpression);
+                translateWords.append(" ");
             }else{
                 int max = 0;
-                int countdelete = 0;
+                int countdelete;
                 Map.Entry<String,String> element = null;
                 for(var el : resws.entrySet()){
                     countdelete = el.getKey().split(" ").length;
                     if(countdelete > max){
-                        if(str.toString().indexOf(el.getKey())==0){
+                        if(str.indexOf(el.getKey())==0){
                             max = countdelete;
                             element = el;
                         }
